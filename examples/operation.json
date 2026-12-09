@@ -1,0 +1,8 @@
+{
+  "command": "quarantine_lot",
+  "payload": {
+    "id": "G-RICE",
+    "cause": "label_recall"
+  },
+  "expected_generation": 1
+}

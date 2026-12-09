@@ -1,0 +1,9 @@
+[project]
+name = "xuzhe-134-food-pantry-pairs"
+version = "1.0.0"
+requires-python = "==3.11.2"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

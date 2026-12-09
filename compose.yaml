@@ -1,0 +1,16 @@
+name: xuzhe-134-food-pantry-pairs
+services:
+  api:
+    build: .
+    image: ${CATALOG_IMAGE:-xuzhe-134-food-pantry-pairs:local}
+    ports:
+      - "127.0.0.1:${CATALOG_PORT:-19833}:8000"
+    environment:
+      CATALOG_VIEWER_TOKEN: "${CATALOG_VIEWER_TOKEN:?Set CATALOG_VIEWER_TOKEN}"
+      CATALOG_EDITOR_TOKEN: "${CATALOG_EDITOR_TOKEN:?Set CATALOG_EDITOR_TOKEN}"
+      CATALOG_PUBLISHER_TOKEN: "${CATALOG_PUBLISHER_TOKEN:?Set CATALOG_PUBLISHER_TOKEN}"
+      CATALOG_VIEWER_ACTOR: "${CATALOG_VIEWER_ACTOR:-demo-viewer}"
+    volumes:
+      - state:/srv/data
+volumes:
+  state:
