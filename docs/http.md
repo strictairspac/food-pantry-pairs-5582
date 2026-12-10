@@ -19,6 +19,11 @@
 | POST | /v1/operate | command、payload、expected_generation |
 | GET | /v1/audit | after |
 | GET | /v1/measurements | generation |
+| GET | /v1/handover | generation，交班统计：开印建议、签发差值 |
+| GET | /v1/receipts | generation，列出取粮回执 |
+| POST | /v1/receipts | 取粮回执，可带 impression_id 或 generation |
+| POST | /v1/receipts/settle | receipt_id、state（confirmed 或 void），仅发布员 |
 
 变更请求需指定 Idempotency-Key。同账号使用相同键重放内容会读回原结果。换内容须换键。
 输入错误、未授权、版本冲突分别返回 400、401/403、409。错误响应带 error 和 message。
+`/v1/handover` 和 `/v1/measurements` 的并发读取每次最多等待 60 毫秒，四个窗口可同时读取新旧两版。

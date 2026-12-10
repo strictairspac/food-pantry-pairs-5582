@@ -30,7 +30,7 @@ class Store:
                 db.execute(f"PRAGMA user_version={VERSION}")
 
     @contextmanager
-    def transaction(self, write=False, prepare=False):
+    def transaction(self, write=False, prepare=False, wait_ms=None):
         try:
             db = self.connect()
         except sqlite3.Error as error:
@@ -38,6 +38,11 @@ class Store:
         try:
             if prepare:
                 db.execute("PRAGMA journal_mode=WAL")
+            if wait_ms is not None:
+                # Bound how long a shared read waits for a lock. WAL readers take
+                # a snapshot without blocking a writer, so four concurrent desks
+                # can each read both versions within the same short window.
+                db.execute(f"PRAGMA busy_timeout={max(0, int(wait_ms))}")
             db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             yield db
             db.commit()

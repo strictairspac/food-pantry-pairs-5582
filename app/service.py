@@ -68,8 +68,44 @@ class CatalogService:
 
     def measurements(self, actor, generation):
         actor.require("audit")
-        with self.store.transaction() as db:
+        with self.store.transaction(wait_ms=60) as db:
             return observability.measurements(db, generation)
+
+    def handover(self, actor, generation=None):
+        actor.require("audit")
+        with self.store.transaction(wait_ms=60) as db:
+            if generation is None:
+                current = releases.active(db)
+                if current is None:
+                    raise BusinessError("Publish a catalog before reading the handover")
+                generation = current["generation"]
+            return observability.handover(db, generation)
+
+    def receipts(self, actor, generation=None):
+        actor.require("feedback")
+        with self.store.transaction(wait_ms=60) as db:
+            if generation is None:
+                current = releases.active(db)
+                if current is None:
+                    raise BusinessError("Publish a catalog before reading receipts")
+                generation = current["generation"]
+            return observability.receipt_list(db, generation)
+
+    def add_receipt(self, actor, payload, key=None):
+        actor.require("feedback")
+        with self.store.transaction(write=True) as db:
+            run = lambda: observability.record_receipt(db, actor.name, payload)
+            if key is None:
+                return run()
+            return journal.once(db, actor.name, key, "record_receipt", payload, run)
+
+    def settle_receipt(self, actor, payload, key=None):
+        actor.require("publish")
+        with self.store.transaction(write=True) as db:
+            run = lambda: observability.set_receipt_state(db, actor.name, payload)
+            if key is None:
+                return run()
+            return journal.once(db, actor.name, key, "settle_receipt", payload, run)
 
     def add_feedback(self, actor, payload):
         actor.require("feedback")

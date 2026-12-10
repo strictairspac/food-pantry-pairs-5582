@@ -97,6 +97,24 @@
       ]
     },
     {
+      "name": "交班统计与取粮回执",
+      "paths": [
+        "app/observability.py",
+        "app/schema.py"
+      ],
+      "tests": [
+        "tests/test_handover.py::HandoverCase.test_exact_millionth_gap_survives_rounded_rates",
+        "tests/test_handover.py::HandoverCase.test_pending_receipt_holds_the_print_until_settled",
+        "tests/test_handover.py::HandoverCase.test_confirming_the_old_receipt_can_flip_the_lead_to_it",
+        "tests/test_handover.py::HandoverCase.test_late_receipt_stays_with_its_original_version",
+        "tests/test_handover.py::HandoverCase.test_receipt_settlement_is_retried_once",
+        "tests/test_handover.py::HandoverCase.test_unknown_generation_is_rejected",
+        "tests/test_handover.py::HandoverCase.test_four_desks_read_both_versions_within_sixty_milliseconds",
+        "tests/test_handover.py::HandoverCase.test_a_locked_reader_gives_up_within_the_same_window",
+        "tests/test_handover.py::HandoverCase.test_updated_advice_and_gap_are_visible_on_measurements"
+      ]
+    },
+    {
       "name": "领域检索与履约",
       "paths": [
         "app/service.py",
@@ -153,6 +171,26 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "两版取粮率各自四舍五入后再相减，百万分之一的真实差距被报成持平",
+      "test": "tests/test_handover.py::HandoverCase.test_exact_millionth_gap_survives_rounded_rates"
+    },
+    {
+      "risk": "待核回执未定就开印，核实后高低对调，印错一车",
+      "test": "tests/test_handover.py::HandoverCase.test_pending_receipt_holds_the_print_until_settled"
+    },
+    {
+      "risk": "晚到回执被记到新版本，原班取粮率被改写",
+      "test": "tests/test_handover.py::HandoverCase.test_late_receipt_stays_with_its_original_version"
+    },
+    {
+      "risk": "回执重试重复入账或重复核实",
+      "test": "tests/test_handover.py::HandoverCase.test_receipt_settlement_is_retried_once"
+    },
+    {
+      "risk": "四个窗口并发读两版时被写锁拖住超过等候窗口",
+      "test": "tests/test_handover.py::HandoverCase.test_a_locked_reader_gives_up_within_the_same_window"
     }
   ]
 }
